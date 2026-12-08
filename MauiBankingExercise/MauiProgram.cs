@@ -31,6 +31,19 @@ namespace MauiBankingExercise
 
             // Register HttpClient for API service
             builder.Services.AddHttpClient();
+
+#if DEBUG
+            // DEBUG ONLY: accept the local dev certificate. The Android emulator reaches the
+            // host PC as 10.0.2.2, which neither trusts the dev cert nor matches its "localhost"
+            // name. Every other host (e.g. the Azure API) still gets full certificate validation.
+            builder.Services.AddHttpClient(string.Empty)
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+                {
+                    ServerCertificateCustomValidationCallback = (request, cert, chain, errors) =>
+                        errors == System.Net.Security.SslPolicyErrors.None
+                        || request.RequestUri?.Host is "10.0.2.2" or "localhost"
+                });
+#endif
             
             // Register both banking service implementations
             builder.Services.AddSingleton<BankingDatabaseService>();
@@ -40,7 +53,7 @@ namespace MauiBankingExercise
                 /*    return new BankingApiService(httpClient, "https://banking-api-3p7pr7x7j4wvc.azurewebsites.net");*/
      
                 var baseUrl = DeviceInfo.Platform == DevicePlatform.Android
-                    ? "http://10.0.2.2:5224"
+                    ? "https://10.0.2.2:7258"
                     : "https://localhost:7258";
                 return new BankingApiService(httpClient, baseUrl);
             });
