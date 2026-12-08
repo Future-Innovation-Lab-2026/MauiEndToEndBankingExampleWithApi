@@ -27,7 +27,7 @@ namespace MauiBankingExercise.Services
                 var customers = await response.Content.ReadFromJsonAsync<List<Customer>>();
                 return customers ?? new List<Customer>();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 return new List<Customer>();
             }

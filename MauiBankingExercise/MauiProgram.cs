@@ -37,7 +37,12 @@ namespace MauiBankingExercise
             builder.Services.AddSingleton<BankingApiService>(provider =>
             {
                 var httpClient = provider.GetRequiredService<HttpClient>();
-                return new BankingApiService(httpClient, "https://banking-api-3p7pr7x7j4wvc.azurewebsites.net");
+                /*    return new BankingApiService(httpClient, "https://banking-api-3p7pr7x7j4wvc.azurewebsites.net");*/
+     
+                var baseUrl = DeviceInfo.Platform == DevicePlatform.Android
+                    ? "http://10.0.2.2:5224"
+                    : "https://localhost:7258";
+                return new BankingApiService(httpClient, baseUrl);
             });
             
             // Choose which implementation to use for IBankingService
